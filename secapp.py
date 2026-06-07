@@ -17,9 +17,9 @@ llm_model = genai.GenerativeModel('gemini-2.5-flash')
 # 3. Inisialisasi Flask dengan folder 'Asset' untuk file gambar
 app = Flask(__name__, static_folder='Asset', static_url_path='/Asset')
 
-# 4. Load Model dan Scaler (BMI Only)
+# 4. Load Model dan Scaler (11 Fitur)
 MODEL_PATH = 'models/heart_attack_model.pkl'
-SCALER_PATH = 'models/heart_attack_scaler.pkl'
+SCALER_PATH = 'models/heart_attack_scaler_BMI.pkl'
 THRESHOLD = 0.4898
 
 try:
@@ -30,7 +30,7 @@ except Exception as e:
 
 try:
     scaler = joblib.load(SCALER_PATH)
-    print("✅ Scaler BMI-Only berhasil dimuat!")
+    print("✅ Scaler 11 Fitur berhasil dimuat!")
 except Exception as e:
     print(f"❌ Error memuat scaler: {e}")
 
@@ -72,13 +72,11 @@ def predict():
             1 if gender == 'Male' else 0                                      # index 10: Sex
         ]
 
-        # Scale HANYA BMI (index 0), fitur lain dibiarkan mentah
-        bmi_mentah = X_input[0]
-        bmi_scaled = scaler.transform([[bmi_mentah]])[0][0]
-        X_input[0] = bmi_scaled
+        # Standarisasi SELURUH 11 fitur sekaligus
+        X_scaled = scaler.transform([X_input])
 
         # Probabilitas murni kelas berisiko (kelas 1)
-        probabilitas = lr_model.predict_proba([X_input])[0][1]
+        probabilitas = lr_model.predict_proba(X_scaled)[0][1]
 
         # Terapkan custom threshold secara manual
         if probabilitas >= THRESHOLD:
