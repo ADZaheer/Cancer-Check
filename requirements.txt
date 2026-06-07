@@ -7,3 +7,12 @@ pandas
 gunicorn
 numpy
 joblib
+Flask
+google-generativeai
+gunicorn
+joblib
+numpy
+pandas
+python-dotenv
+scikit-learn
+xgboost
